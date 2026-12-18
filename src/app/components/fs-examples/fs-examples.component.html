@@ -2,6 +2,7 @@
   <div class="title examples-h1">{{title}}</div>
   <div class="content"><ng-content select="[fs-examples-extra]"></ng-content></div>
   <div class="details">
+    <fs-example-color-scheme></fs-example-color-scheme>
     @if (npmUrl) {
       <a [href]="npmUrl" target="_blank" class="npm"><img [src]="npmBadge"></a>
     }

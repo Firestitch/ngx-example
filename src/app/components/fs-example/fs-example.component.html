@@ -1,45 +1,53 @@
 <div
-  class="mat-elevation-z2 example-container"
-  [attr.id]="anchor">
-  <mat-toolbar>
+    class="example-container"
+    [attr.id]="anchor">
+  <header class="example-header">
     <a
-      [routerLink]="'.'"
-      [fragment]="anchor">
-      <span>
-        {{ name }}
-      </span>
+        class="example-title"
+        [routerLink]="'.'"
+        [fragment]="anchor">
+      <span class="name">{{ name }}</span>
+      <mat-icon class="anchor">link</mat-icon>
     </a>
-    <div class="container">
+    <div class="actions">
       <ng-content select="[fs-example-actions]"></ng-content>
       <button
-        mat-icon-button
-        [matTooltip]="showTabs ? 'Hide Code' : 'View Code'"
-        (click)="toggleContent()">
-        <mat-icon>
-          code
-        </mat-icon>
+          type="button"
+          class="code-toggle"
+          [class.open]="showTabs"
+          [attr.aria-expanded]="showTabs"
+          (click)="toggleContent()">
+        <mat-icon>code</mat-icon>
+        <span>{{ showTabs ? 'Hide code' : 'Code' }}</span>
       </button>
     </div>
-  </mat-toolbar>
+  </header>
   @if (showTabs) {
-    <div>
-      <mat-tab-group>
-        @for (tab of tabs; track tab) {
-          <div>
-            <mat-tab label="{{tab.name | uppercase}}">
-              <fs-example-highlight
-                [source]="tab.code"
-                [language]="tab.type">
-              </fs-example-highlight>
-            </mat-tab>
-          </div>
+    <div class="code">
+      <div
+          class="code-tabs"
+          role="tablist">
+        @for (tab of tabs; track tab; let index = $index) {
+          <button
+              type="button"
+              role="tab"
+              class="code-tab"
+              [class.selected]="index === selectedTab"
+              [attr.aria-selected]="index === selectedTab"
+              (click)="selectedTab = index">
+            {{ tab.name | uppercase }}
+          </button>
         }
-      </mat-tab-group>
+      </div>
+      @if (tabs[selectedTab]; as tab) {
+        <fs-example-highlight
+          [source]="tab.code"
+          [language]="tab.type">
+        </fs-example-highlight>
+      }
     </div>
   }
-  <div
-    #items
-    class="content">
+  <div class="content">
     @if (show) {
       <div>
         <ng-content></ng-content>

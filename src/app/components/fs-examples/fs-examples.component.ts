@@ -2,6 +2,8 @@ import { AfterContentChecked, ChangeDetectionStrategy, Component, ElementRef, In
 import { DomSanitizer } from '@angular/platform-browser';
 import { FsIFrameModule } from '@firestitch/iframe';
 
+import { FsExampleColorSchemeComponent } from '../fs-example-color-scheme/fs-example-color-scheme.component';
+
 
 @Component({
     selector: 'fs-examples',
@@ -9,7 +11,7 @@ import { FsIFrameModule } from '@firestitch/iframe';
     styleUrls: ['./fs-examples.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [FsIFrameModule],
+    imports: [FsIFrameModule, FsExampleColorSchemeComponent],
 })
 export class FsExamplesComponent implements OnInit, AfterContentChecked {
   el = inject(ElementRef);

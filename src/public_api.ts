@@ -12,4 +12,5 @@ export { ExampleService } from './app/services/example.service';
 
 export { FsExampleComponent } from './app/components/fs-example/fs-example.component';
 export { FsExamplesComponent } from './app/components/fs-examples/fs-examples.component';
+export { FsExampleColorSchemeComponent } from './app/components/fs-example-color-scheme/fs-example-color-scheme.component';
 export { FsExampleHighlightComponent } from './app/components/fs-example-highlight/fs-example-highlight.component';

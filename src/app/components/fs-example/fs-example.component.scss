@@ -1,35 +1,196 @@
 @import '../../styles.scss';
 
-
-
 // SURFACES COME FROM @firestitch/style, NEVER FROM A HARDCODED HEX.
 //
 // The example card is the ground every demo is judged against, so it has to
 // follow the host's `color-scheme` the same way the components inside it do.
-// Each value reads an --fs-* token with the CURRENT colour as the fallback, so
-// an app without @firestitch/style installed renders exactly as it does today
-// and nothing about the light appearance changes.
-//
-// The toolbar takes `surface-raised` rather than `surface`: it is the strip that
-// sits above the card, and on a dark ground a raised surface has to be LIGHTER
-// than what it sits on, not darker.
-mat-toolbar {
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-  background: var(--fs-color-surface-raised, light-dark(#FFFFFF, #292A2F));
-  color: var(--fs-color-text-muted, light-dark(rgba(0, 0, 0, 0.54), #97A5A6));
-  font-size: 16px;
+// Each value reads an --fs-* token with a light-dark() fallback, so an app
+// without @firestitch/style installed still renders in either scheme.
+
+$hairline: var(--fs-hairline, light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12)));
+$text: var(--fs-color-text, light-dark(rgba(0, 0, 0, 0.87), #E8EDEC));
+$text-muted: var(--fs-color-text-muted, light-dark(rgba(0, 0, 0, 0.54), #97A5A6));
+$text-faint: var(--fs-color-text-faint, light-dark(rgba(0, 0, 0, 0.38), #6A7779));
+$surface: var(--fs-surface-background, light-dark(#FFFFFF, #232428));
+$tint: var(--fs-color-hover, light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.08)));
+
+:host {
+  padding: 20px 0;
+  display: block;
+}
+
+// The card itself. Form fields inside a demo are `transparent` by Material's own
+// theme, so whatever is painted here is what shows through them.
+.example-container {
+  border-radius: 14px;
+  border: 1px solid $hairline;
+  background: $surface;
+  color: $text;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 12px 32px -16px rgba(0, 0, 0, 0.14);
+}
+
+// A compact tinted band: the demo, not its label, is what the page is about.
+// The tint, not a line, separates it from the demo; its corners sit inside the
+// card's 14px corners less the 1px border.
+.example-header {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 12px 0 20px;
+  border-radius: 13px 13px 0 0;
+  background: $tint;
+}
 
-  a {
-    color: inherit;
+// The name links to this example's anchor; the link mark shows on hover
+.example-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  // Softened ink at a regular weight: a label for the demo, not a headline
+  color: color-mix(in srgb, #{$text} 78%, transparent);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
 
-    span {
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
-    }
+  .name {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .anchor {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    color: $text-faint;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 150ms, transform 150ms;
+  }
+
+  &:hover .anchor,
+  &:focus-visible .anchor {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.code-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  border: 1px solid $hairline;
+  border-radius: 999px;
+  background: $surface;
+  color: $text-muted;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 150ms, background-color 150ms;
+
+  &:hover,
+  &.open {
+    color: $text;
+  }
+
+  &.open {
+    border-color: color-mix(in srgb, #{$text} 24%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fs-color-secondary, #2563EB);
+    outline-offset: 2px;
+  }
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+// The source, opened under the header: a segmented switch of files, the same
+// shape as the page's color scheme switch, over a rounded code panel
+.code {
+  padding: 14px 20px 0;
+}
+
+.code-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: $tint;
+  box-shadow: inset 0 0 0 1px $hairline;
+}
+
+.code-tab {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: $text-muted;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 150ms, background-color 150ms;
+
+  &:hover {
+    color: $text;
+  }
+
+  &.selected {
+    color: $text;
+    background: $surface;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px $hairline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fs-color-secondary, #2563EB);
+    outline-offset: 1px;
+  }
+}
+
+fs-example-highlight ::ng-deep {
+  .highlight-content {
+    position: relative;
+  }
+
+  pre {
+    margin: 0;
+  }
+
+  // highlight.js marks both the <pre> and its <code>: the <pre> is the panel,
+  // the <code> inside it only carries the text
+  pre.hljs {
+    padding: 16px 20px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px $hairline;
+    line-height: 1.55;
+  }
+
+  code.hljs {
+    padding: 0;
+    background: none;
   }
 }
 
@@ -38,25 +199,10 @@ mat-toolbar {
   box-sizing: content-box;
 }
 
-.example-container {
-  border-radius: 12px;
-  // The card itself. Form fields inside a demo are `transparent` by Material's
-  // own theme, so whatever is painted here is what shows through them -- which
-  // is why a hardcoded white card made every input look white regardless of the
-  // scheme.
-  background: var(--fs-color-surface, light-dark(#FFFFFF, #232428));
-  color: var(--fs-color-text, light-dark(rgba(0, 0, 0, 0.87), #E8EDEC));
+@media (prefers-reduced-motion: reduce) {
+  .example-title .anchor,
+  .code-toggle,
+  .code-tab {
+    transition: none;
+  }
 }
-
-.example-code {
-  border-bottom: 1px solid var(--fs-hairline, light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.22)));
-  font-family: monospace;
-  margin: 0;
-  padding: 15px !important;
-}
-
-:host {
-  padding: 20px 0;
-  display: block;
-}
-

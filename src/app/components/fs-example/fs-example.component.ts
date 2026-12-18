@@ -1,13 +1,9 @@
-import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit, inject } from '@angular/core';
 
 import { ExampleService } from '../../services/example.service';
 import { FsExampleService } from '../../services/fs-example.service';
-import { MatToolbar } from '@angular/material/toolbar';
 import { RouterLink } from '@angular/router';
-import { MatIconButton } from '@angular/material/button';
-import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
-import { MatTabGroup, MatTab } from '@angular/material/tabs';
 import { FsExampleHighlightComponent } from '../fs-example-highlight/fs-example-highlight.component';
 import { UpperCasePipe } from '@angular/common';
 
@@ -20,13 +16,8 @@ import { UpperCasePipe } from '@angular/common';
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
     imports: [
-        MatToolbar,
         RouterLink,
-        MatIconButton,
-        MatTooltip,
         MatIcon,
-        MatTabGroup,
-        MatTab,
         FsExampleHighlightComponent,
         UpperCasePipe,
     ],
@@ -34,11 +25,13 @@ import { UpperCasePipe } from '@angular/common';
 
 export class FsExampleComponent implements OnInit {
   private _exampleService = inject(FsExampleService);
+  private _cdRef = inject(ChangeDetectorRef);
   exampleService = inject(ExampleService);
 
 
   public showTabs: boolean = false;
   public tabs: any[] = [];
+  public selectedTab = 0;
   public code = '';
   public anchor = '';
   public show = true;
@@ -57,6 +50,7 @@ export class FsExampleComponent implements OnInit {
   public toggleContent() {
     this.showTabs = !this.showTabs;
     this.tabs = [];
+    this.selectedTab = 0;
 
     if (this.showTabs) {
       this._loadComponents();
@@ -95,5 +89,7 @@ export class FsExampleComponent implements OnInit {
     tabs.forEach((tab) => {
       this.tabs.push(tab);
     });
+
+    this._cdRef.markForCheck();
   }
 }
